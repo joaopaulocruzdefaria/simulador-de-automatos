@@ -48,5 +48,28 @@
       ["Q1", "Q2", "a"],
       ["Q2", "Q0", "&"]
     ]
+  },
+  "afd 1": {
+    "alfabeto": ["a", "b"],
+    "estados": ["q0", "q1"],
+    "estados-iniciais": ["q0"],
+    "estados-finais": ["q0"],
+    "transicoes": [
+      ["q0", "q1", "a"],
+      ["q0", "q0", "b"],
+      ["q1", "q0", "a"],
+      ["q1", "q1", "b"]
+    ]
+  },
+  "afd 2": {
+    "alfabeto": ["a", "b"],
+    "estados": ["p0", "p1"],
+    "estados-iniciais": ["p0"],
+    "estados-finais": ["p1"],
+    "transicoes": [
+      ["p0", "p1", "a"],
+      ["p1", "p1", "a"],
+      ["p1", "p1", "b"]
+    ]
   }
 }

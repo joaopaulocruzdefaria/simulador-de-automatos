@@ -221,6 +221,44 @@ static bool carregar_transicoes(char *bloco, Automato *a) {
     return true;
 }
 
+static bool carregar_iniciais(char *bloco, Automato *a) {
+    if (strstr(bloco, "\"estados-iniciais\"") != NULL) {
+        return carregar_conjunto(bloco, "estados-iniciais", a, a->eh_inicial, 1);
+    }
+
+    char *pos = strstr(bloco, "\"estado-inicial\"");
+    if (pos == NULL) {
+        printf("Erro: chave 'estados-iniciais' ou 'estado-inicial' nao encontrada.\n");
+        return false;
+    }
+
+    pos += strlen("\"estado-inicial\"");
+    while (*pos == ' ' || *pos == '\t' || *pos == '\r' || *pos == '\n' || *pos == ':') {
+        pos++;
+    }
+
+    if (*pos == '[') {
+        return carregar_conjunto(bloco, "estado-inicial", a, a->eh_inicial, 1);
+    }
+    if (*pos == '"') {
+        int indice = 0;
+        lista.quantidade = 0;
+        if (!guardar_texto(pos, &indice)) {
+            return false;
+        }
+        int estado = indice_estado(a, lista.itens[0]);
+        if (estado == -1) {
+            printf("Erro: estado '%s' (em 'estado-inicial') nao foi declarado.\n", lista.itens[0]);
+            return false;
+        }
+        a->eh_inicial[estado] = true;
+        return true;
+    }
+
+    printf("Erro: formato invalido em 'estado-inicial'.\n");
+    return false;
+}
+
 bool carregar_automato_json(const char *caminho, const char *nome_automato, Automato *a) {
     int tamanho;
     char *bloco;
@@ -237,7 +275,7 @@ bool carregar_automato_json(const char *caminho, const char *nome_automato, Auto
     inicializar_automato(a);
     return carregar_alfabeto(bloco, a)
         && carregar_estados(bloco, a)
-        && carregar_conjunto(bloco, "estados-iniciais", a, a->eh_inicial, 1)
+        && carregar_iniciais(bloco, a)
         && carregar_conjunto(bloco, "estados-finais", a, a->eh_final, 0)
         && carregar_transicoes(bloco, a);
 }

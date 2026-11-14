@@ -4,6 +4,8 @@
 #include "conversao_lambda.h"
 #include "aceitacao.h"
 #include "json_automato.h"
+#include "minimizacao.h"
+#include "operacoes_afd.h"
 
 #define TAMANHO_PALAVRA 256
 #define CAMINHO_JSON    "exemplos/entrada.json"
@@ -155,6 +157,71 @@ static void opcao_palavras_teste(void) {
     executar_lista(&palavras_teste.rejeitadas, false);
 }
 
+static bool ler_segundo_automato(Automato *segundo) {
+    int escolha;
+
+    printf("Segundo AFD (1 - arquivo JSON, 2 - teclado): ");
+    if (scanf("%d", &escolha) != 1) {
+        limpar_buffer();
+        printf("Erro: entrada invalida.\n");
+        return false;
+    }
+    if (escolha == 1) {
+        char nome_segundo[TAMANHO_TEXTO];
+        printf("Nome do segundo automato (ex: automato 2): ");
+        if (scanf(" %63[^\n]", nome_segundo) != 1) {
+            return false;
+        }
+        return carregar_automato_json(CAMINHO_JSON, nome_segundo, segundo);
+    }
+    if (escolha == 2) {
+        return ler_automato(segundo) == 1;
+    }
+    printf("Opcao invalida.\n");
+    return false;
+}
+
+static void opcao_operacao_binaria(int tipo_operacao) {
+    Automato segundo;
+
+    if (!exigir_automato()) {
+        return;
+    }
+    if (!eh_afd(&atual)) {
+        printf("Erro: o automato atual nao eh um AFD.\n");
+        return;
+    }
+    if (!ler_segundo_automato(&segundo)) {
+        return;
+    }
+    if (!eh_afd(&segundo)) {
+        printf("Erro: o segundo automato nao eh um AFD.\n");
+        return;
+    }
+    if (!produto_afd(&atual, &segundo, &resultado, tipo_operacao)) {
+        printf("Erro: limite de estados ou simbolos excedido.\n");
+        return;
+    }
+    atual = resultado;
+    imprimir_automato(&atual);
+}
+
+static void opcao_complemento(void) {
+    if (!exigir_automato()) {
+        return;
+    }
+    if (!eh_afd(&atual)) {
+        printf("Erro: o automato atual nao eh um AFD.\n");
+        return;
+    }
+    if (!complemento_afd(&atual, &resultado)) {
+        printf("Erro: limite de estados atingido.\n");
+        return;
+    }
+    atual = resultado;
+    imprimir_automato(&atual);
+}
+
 int main(void) {
     int opcao;
 
@@ -171,10 +238,10 @@ int main(void) {
             case 5:  opcao_testar_palavra(); break;
             case 6:  opcao_nao_integrada("AFN para AFD"); break;
             case 7:  opcao_nao_integrada("Minimizacao de AFD"); break;
-            case 8:  opcao_nao_integrada("Uniao de AFDs"); break;
-            case 9:  opcao_nao_integrada("Intersecao de AFDs"); break;
-            case 10: opcao_nao_integrada("Subtracao de AFDs"); break;
-            case 11: opcao_nao_integrada("Complemento de AFD"); break;
+            case 8:  opcao_operacao_binaria(OP_UNIAO); break;
+            case 9:  opcao_operacao_binaria(OP_INTERSECAO); break;
+            case 10: opcao_operacao_binaria(OP_SUBTRACAO); break;
+            case 11: opcao_complemento(); break;
             case 12: opcao_ler(); break;
             case 13: opcao_palavras_teste(); break;
             default: printf("Opcao invalida.\n"); break;
