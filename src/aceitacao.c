@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include "aceitacao.h"
 #include "conversao_lambda.h"
@@ -59,4 +60,27 @@ bool testar_palavra(const Automato *a, const char *palavra) {
         memcpy(atuais, proximos, sizeof(atuais));
     }
     return contem_estado_final(a, atuais);
+}
+
+bool testar_palavras_arquivo(const Automato *a, const char *caminho) {
+    FILE *arquivo = fopen(caminho, "r");
+    char linha[256];
+
+    if (arquivo == NULL) {
+        printf("Erro: nao foi possivel abrir '%s'.\n", caminho);
+        return false;
+    }
+
+    while (fgets(linha, sizeof(linha), arquivo) != NULL) {
+        linha[strcspn(linha, "\r\n")] = '\0';
+        if (linha[0] == '\0') {
+            continue;
+        }
+        const char *palavra = strcmp(linha, "&") == 0 ? "" : linha;
+        bool aceita = testar_palavra(a, palavra);
+        printf("  \"%s\" -> %s\n", linha, aceita ? "ACEITA" : "REJEITADA");
+    }
+
+    fclose(arquivo);
+    return true;
 }

@@ -136,23 +136,43 @@ static void opcao_minimizar_afd(void) {
 }
 
 static void opcao_testar_palavra(void) {
-    char palavra[TAMANHO_PALAVRA];
+    int escolha;
 
     if (!exigir_automato()) {
         return;
     }
-    printf("Palavra (use & para a palavra vazia): ");
-    if (scanf("%255s", palavra) != 1) {
+    printf("Modo de teste (1 - digitar no terminal, 2 - arquivo .txt): ");
+    if (scanf("%d", &escolha) != 1) {
+        limpar_buffer();
+        printf("Erro: entrada invalida.\n");
         return;
     }
-    if (strcmp(palavra, "&") == 0) {
-        palavra[0] = '\0';
+    if (escolha == 1) {
+        char palavra[TAMANHO_PALAVRA];
+        printf("Palavra (use & para a palavra vazia): ");
+        if (scanf("%255s", palavra) != 1) {
+            return;
+        }
+        if (strcmp(palavra, "&") == 0) {
+            palavra[0] = '\0';
+        }
+        if (testar_palavra(&atual, palavra)) {
+            printf("Palavra ACEITA.\n");
+        } else {
+            printf("Palavra REJEITADA.\n");
+        }
+        return;
     }
-    if (testar_palavra(&atual, palavra)) {
-        printf("Palavra ACEITA.\n");
-    } else {
-        printf("Palavra REJEITADA.\n");
+    if (escolha == 2) {
+        char caminho[TAMANHO_PALAVRA];
+        printf("Caminho do arquivo .txt (ex: exemplos/palavras.txt): ");
+        if (scanf(" %255[^\n]", caminho) != 1) {
+            return;
+        }
+        testar_palavras_arquivo(&atual, caminho);
+        return;
     }
+    printf("Opcao invalida.\n");
 }
 
 static void executar_lista(const ListaTextos *palavras, bool esperado) {
