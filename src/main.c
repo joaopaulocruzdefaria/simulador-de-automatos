@@ -2,6 +2,7 @@
 #include <string.h>
 #include "automato.h"
 #include "conversao_lambda.h"
+#include "conversao_afd.h"
 #include "aceitacao.h"
 #include "json_automato.h"
 #include "minimizacao.h"
@@ -58,10 +59,6 @@ static bool exigir_automato(void) {
     return carregado;
 }
 
-static void opcao_nao_integrada(const char *nome) {
-    printf("%s ainda nao foi integrado ao menu.\n", nome);
-}
-
 static void opcao_carregar_json(void) {
     printf("Nome do automato (ex: automato 1): ");
     if (scanf(" %63[^\n]", nome_automato) != 1) {
@@ -106,6 +103,34 @@ static void opcao_remover_lambda(void) {
         return;
     }
     remover_transicoes_lambda(&atual, &resultado);
+    atual = resultado;
+    imprimir_automato(&atual);
+}
+
+static void opcao_afn_para_afd(void) {
+    if (!exigir_automato()) {
+        return;
+    }
+    if (!converter_afn_para_afd(&atual, &resultado)) {
+        printf("Erro: limite de estados atingido.\n");
+        return;
+    }
+    atual = resultado;
+    imprimir_automato(&atual);
+}
+
+static void opcao_minimizar_afd(void) {
+    if (!exigir_automato()) {
+        return;
+    }
+    if (!eh_afd(&atual)) {
+        printf("Erro: o automato atual nao eh um AFD.\n");
+        return;
+    }
+    if (!minimizar_afd(&atual, &resultado)) {
+        printf("Erro: falha ao minimizar o AFD.\n");
+        return;
+    }
     atual = resultado;
     imprimir_automato(&atual);
 }
@@ -236,8 +261,8 @@ int main(void) {
             case 3:  opcao_multiplos_iniciais(); break;
             case 4:  opcao_remover_lambda(); break;
             case 5:  opcao_testar_palavra(); break;
-            case 6:  opcao_nao_integrada("AFN para AFD"); break;
-            case 7:  opcao_nao_integrada("Minimizacao de AFD"); break;
+            case 6:  opcao_afn_para_afd(); break;
+            case 7:  opcao_minimizar_afd(); break;
             case 8:  opcao_operacao_binaria(OP_UNIAO); break;
             case 9:  opcao_operacao_binaria(OP_INTERSECAO); break;
             case 10: opcao_operacao_binaria(OP_SUBTRACAO); break;
