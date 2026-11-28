@@ -4,8 +4,8 @@
 #include <stdbool.h>
 #include "automato.h"
 
-int  converter_multiplos_iniciais_para_lambda(const Automato *origem, Automato *destino);
-void calcular_fecho_lambda(const Automato *a, int estado, bool fecho[]);
-void remover_transicoes_lambda(const Automato *origem, Automato *destino);
+int  converter_multiplos_iniciais_para_lambda(const Automato *afn, Automato *afn_lambda);
+void calcular_fecho_lambda(const Automato *automato, int estado_origem, bool fecho[]);
+void remover_transicoes_lambda(const Automato *afn_lambda, Automato *afn);
 
 #endif

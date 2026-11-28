@@ -22,6 +22,7 @@ static bool conjuntos_iguais(const bool a[], const bool b[], int qtd_estados) {
 }
 
 int converter_afn_para_afd(const Automato *afn, Automato *afd) {
+    // removemos transições lambda pois um afd não pode ter
     Automato afn_limpo;
     remover_transicoes_lambda(afn, &afn_limpo);
 
@@ -41,11 +42,11 @@ int converter_afn_para_afd(const Automato *afn, Automato *afd) {
     total_estados_afd = 1;
     afd->eh_inicial[0] = true;
 
-    // passa linha a linha
+    // passa linha a linha do afd que estamos construindo
     for (int i = 0; i < total_estados_afd; i++) {
         // passa por cada simbolo 
         for (int s = 0; s < afd->qtd_simbolos; s++) {
-            // guarda para quais estados do AFN conseguimos ir
+            // define variável para guardar para quais estados do AFN conseguimos ir
             bool destino_afn[MAX_ESTADOS] = {false};
 
             // calcula a união das transições de todos os estados do grupo
@@ -66,8 +67,9 @@ int converter_afn_para_afd(const Automato *afn, Automato *afd) {
                 continue;
             }
 
-            // procura se esse grupo de destinos já existe na tabela do AFD
+            // passa pelas linhas/estados do afd procurando se estado ja existe
             int estado_destino_afd = -1;
+            // k guarda o estado atual do afd sendo comparado
             for (int k = 0; k < total_estados_afd; k++) {
                 if (conjuntos_iguais(tabela_estados_afd[k], destino_afn, afn_limpo.qtd_estados)) {
                     estado_destino_afd = k;
@@ -80,6 +82,7 @@ int converter_afn_para_afd(const Automato *afn, Automato *afd) {
                 if (total_estados_afd >= MAX_ESTADOS) {
                     return 0;
                 }
+                // pega a proxima linha/estado livre do afd e copia o novo estado encontrado pra lá
                 estado_destino_afd = total_estados_afd;
                 memcpy(tabela_estados_afd[estado_destino_afd], destino_afn, sizeof(bool) * MAX_ESTADOS);
                 total_estados_afd++;
@@ -90,9 +93,10 @@ int converter_afn_para_afd(const Automato *afn, Automato *afd) {
         }
     }
 
-    // marca os novos estados finais e total de estados do AFD
+    // define a nova qtd de estados da afd
     afd->qtd_estados = total_estados_afd;
 
+    // percorre os estados renomeando e marcando os finais
     for (int i = 0; i < total_estados_afd; i++) {
         sprintf(afd->nomes[i], "S%d", i);
 

@@ -1,93 +1,117 @@
 #include <string.h>
 #include "conversao_lambda.h"
 
-int converter_multiplos_iniciais_para_lambda(const Automato *origem, Automato *destino) {
-    if (origem->qtd_estados >= MAX_ESTADOS) {
+int converter_multiplos_iniciais_para_lambda(const Automato *afn, Automato *afn_lambda) {
+    // Verifica se cabe mais um estado
+    if (afn->qtd_estados >= MAX_ESTADOS) {
         return 0;
     }
 
-    *destino = *origem;
+    *afn_lambda = *afn;
 
-    int estado_novo = origem->qtd_estados;
-    destino->qtd_estados = origem->qtd_estados + 1;
+    // Criamos o estado novo
+    int estado_novo = afn->qtd_estados;
+    afn_lambda->qtd_estados = afn->qtd_estados + 1;
 
-    for (int q = 0; q < origem->qtd_estados; q++) {
-        if (origem->eh_inicial[q]) {
-            destino->eh_inicial[q] = false;
-            destino->transicao_lambda[estado_novo][q] = true;
+    // Passamos pelos estados iniciais do automato original
+    for (int q = 0; q < afn->qtd_estados; q++) {
+        // Se for inicial adicionamos uma transição lambda do estado novo para ele
+        if (afn->eh_inicial[q]) {
+            afn_lambda->eh_inicial[q] = false;
+            afn_lambda->transicao_lambda[estado_novo][q] = true;
         }
     }
-    destino->eh_inicial[estado_novo] = true;
-    strcpy(destino->nomes[estado_novo], "q_novo");
+
+    // Marcamos o estado novo como inicial e renomeamos
+    afn_lambda->eh_inicial[estado_novo] = true;
+    strcpy(afn_lambda->nomes[estado_novo], "q_novo");
     return 1;
 }
 
-void calcular_fecho_lambda(const Automato *a, int estado, bool fecho[]) {
+// Recebe um estado de origem e procura quais outros estado consigo ir com lambda
+void calcular_fecho_lambda(const Automato *automato, int estado_origem, bool fecho[]) {
     bool mudou = true;
 
+    // Zera nossa variável que guarda onde podemos ir com lambda
     for (int i = 0; i < MAX_ESTADOS; i++) {
         fecho[i] = false;
     }
-    fecho[estado] = true;
+    fecho[estado_origem] = true;
 
     while (mudou) {
         mudou = false;
-        for (int p = 0; p < a->qtd_estados; p++) {
-            if (!fecho[p]) {
-                continue;
-            }
-            for (int q = 0; q < a->qtd_estados; q++) {
-                if (a->transicao_lambda[p][q] && !fecho[q]) {
-                    fecho[q] = true;
-                    mudou = true;
+        // Passo por cada estado
+        for (int atual = 0; atual < automato->qtd_estados; atual++) {
+            if (fecho[atual] == true) {
+                // Percorro os estados procurando os alcançaveis pelo estado atual por lambda
+                for (int proximo = 0; proximo < automato->qtd_estados; proximo++) {
+                    if (automato->transicao_lambda[atual][proximo] && fecho[proximo] == false) {
+                        fecho[proximo] = true;
+                        mudou = true;
+                    }
                 }
             }
         }
     }
 }
 
-static void calcular_todos_fechos(const Automato *a, bool fechos[][MAX_ESTADOS]) {
-    for (int q = 0; q < a->qtd_estados; q++) {
-        calcular_fecho_lambda(a, q, fechos[q]);
-    }
-}
-
-static void adicionar_destinos(const Automato *origem, Automato *destino,
-                               bool fechos[][MAX_ESTADOS], int q, int p, int simbolo) {
-    for (int r = 0; r < origem->qtd_estados; r++) {
-        if (!origem->transicao[p][simbolo][r]) {
-            continue;
-        }
-        for (int t = 0; t < origem->qtd_estados; t++) {
-            if (fechos[r][t]) {
-                destino->transicao[q][simbolo][t] = true;
-            }
-        }
-    }
-}
-
-void remover_transicoes_lambda(const Automato *origem, Automato *destino) {
+void remover_transicoes_lambda(const Automato *afn_lambda, Automato *afn) {
     bool fechos[MAX_ESTADOS][MAX_ESTADOS];
 
-    inicializar_automato(destino);
-    destino->qtd_estados = origem->qtd_estados;
-    destino->qtd_simbolos = origem->qtd_simbolos;
-    memcpy(destino->alfabeto, origem->alfabeto, sizeof(origem->alfabeto));
-    memcpy(destino->nomes, origem->nomes, sizeof(origem->nomes));
-    memcpy(destino->eh_inicial, origem->eh_inicial, sizeof(origem->eh_inicial));
+    // inicio o afn de saída e copio os parâmetros que não mudam
+    inicializar_automato(afn);
+    afn->qtd_estados = afn_lambda->qtd_estados;
+    afn->qtd_simbolos = afn_lambda->qtd_simbolos;
+    memcpy(afn->alfabeto, afn_lambda->alfabeto, sizeof(afn_lambda->alfabeto));
+    memcpy(afn->nomes, afn_lambda->nomes, sizeof(afn_lambda->nomes));
+    memcpy(afn->eh_inicial, afn_lambda->eh_inicial, sizeof(afn_lambda->eh_inicial));
 
-    calcular_todos_fechos(origem, fechos);
+    // Calcula o fecho-lambda de cada estado
+    for (int estado = 0; estado < afn_lambda->qtd_estados; estado++) {
+        calcular_fecho_lambda(afn_lambda, estado, fechos[estado]);
+    }
 
-    for (int q = 0; q < origem->qtd_estados; q++) {
-        for (int p = 0; p < origem->qtd_estados; p++) {
-            if (!fechos[q][p]) {
-                continue;
+    // Atualiza estados finais: se o estado alcanca algum final por lambda, ele vira final
+    for (int estado = 0; estado < afn_lambda->qtd_estados; estado++) {
+        for (int alcancavel = 0; alcancavel < afn_lambda->qtd_estados; alcancavel++) {
+            // Se o estado original alcança algum estado final por lambda, ele vira final
+            if (fechos[estado][alcancavel] && afn_lambda->eh_final[alcancavel]) {
+                afn->eh_final[estado] = true;
+                break;
             }
-            if (origem->eh_final[p]) {
-                destino->eh_final[q] = true;
+        }
+    }
+
+    // Passo por cada estado do afn lambda analisando cada simbolo
+    for (int estado = 0; estado < afn_lambda->qtd_estados; estado++) {
+        for (int simbolo = 0; simbolo < afn_lambda->qtd_simbolos; simbolo++) {
+            // Guarda os estados que consigo chegar com um simbolo após passar ler os lambdas
+            bool apos_simbolo[MAX_ESTADOS] = {false};
+
+            // Passo por cada estado procurando quem posso alcançar com lambda
+            for (int alcancavel = 0; alcancavel < afn_lambda->qtd_estados; alcancavel++) {
+                // Se for alcançavel com lambda
+                if (fechos[estado][alcancavel] == true) {
+                    for (int destino = 0; destino < afn_lambda->qtd_estados; destino++) {
+                        // Capturo os destinos alcancaveis por cada simbolo
+                        if (afn_lambda->transicao[alcancavel][simbolo][destino]) {
+                            apos_simbolo[destino] = true;
+                        }
+                    }
+                }
             }
-            for (int s = 0; s < origem->qtd_simbolos; s++) {
-                adicionar_destinos(origem, destino, fechos, q, p, s);
+
+            // Percorro os estados
+            for (int r = 0; r < afn_lambda->qtd_estados; r++) {
+                // Se consigo chegar nesse estado com o simbolo após ler lambdas
+                if (apos_simbolo[r] == true) {
+                    // Procuro os estados que consigo chegar após ler lambdas -> simbolo -> lambdas
+                    for (int destino_final = 0; destino_final < afn_lambda->qtd_estados; destino_final++) {
+                        if (fechos[r][destino_final]) {
+                            afn->transicao[estado][simbolo][destino_final] = true;
+                        }
+                    }
+                }
             }
         }
     }
