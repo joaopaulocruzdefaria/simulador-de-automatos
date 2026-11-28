@@ -12,12 +12,6 @@ typedef struct {
     char itens[MAX_ITENS][TAMANHO_TEXTO];
 } ListaTextos;
 
-typedef struct {
-    ListaTextos aceitas;
-    ListaTextos rejeitadas;
-} PalavrasTeste;
-
 bool carregar_automato_json(const char *caminho, const char *nome_automato, Automato *a);
-bool carregar_palavras_teste(const char *caminho, PalavrasTeste *teste);
 
 #endif

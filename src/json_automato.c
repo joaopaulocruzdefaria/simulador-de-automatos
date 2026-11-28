@@ -279,27 +279,3 @@ bool carregar_automato_json(const char *caminho, const char *nome_automato, Auto
         && carregar_conjunto(bloco, "estados-finais", a, a->eh_final, 0)
         && carregar_transicoes(bloco, a);
 }
-
-bool carregar_palavras_teste(const char *caminho, PalavrasTeste *teste) {
-    int tamanho;
-    char *bloco;
-
-    if (!ler_arquivo(caminho)) {
-        return false;
-    }
-    bloco = encontrar_bloco(texto, "palavra-teste", &tamanho);
-    if (bloco == NULL) {
-        return false;
-    }
-    bloco[tamanho] = '\0';
-
-    if (!ler_lista(bloco, "aceita")) {
-        return false;
-    }
-    teste->aceitas = lista;
-    if (!ler_lista(bloco, "rejeita")) {
-        return false;
-    }
-    teste->rejeitadas = lista;
-    return true;
-}

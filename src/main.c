@@ -13,9 +13,7 @@
 
 static Automato atual;
 static Automato resultado;
-static PalavrasTeste palavras_teste;
 static bool carregado = false;
-static bool veio_do_json = false;
 static char nome_automato[TAMANHO_TEXTO];
 
 static void mostrar_menu(void) {
@@ -32,7 +30,6 @@ static void mostrar_menu(void) {
     printf("10 - Subtracao de AFDs\n");
     printf("11 - Complemento de AFD\n");
     printf("12 - Ler automato pelo teclado\n");
-    printf("13 - Executar palavras-teste do arquivo JSON\n");
     printf("0  - Sair\n");
 }
 
@@ -65,7 +62,6 @@ static void opcao_carregar_json(void) {
         return;
     }
     carregado = carregar_automato_json(CAMINHO_JSON, nome_automato, &atual);
-    veio_do_json = carregado;
     if (carregado) {
         printf("Automato '%s' carregado com sucesso.\n", nome_automato);
         imprimir_automato(&atual);
@@ -73,7 +69,6 @@ static void opcao_carregar_json(void) {
 }
 
 static void opcao_ler(void) {
-    veio_do_json = false;
     carregado = ler_automato(&atual) == 1;
     if (carregado) {
         printf("Automato lido com sucesso.\n");
@@ -175,33 +170,6 @@ static void opcao_testar_palavra(void) {
     printf("Opcao invalida.\n");
 }
 
-static void executar_lista(const ListaTextos *palavras, bool esperado) {
-    for (int i = 0; i < palavras->quantidade; i++) {
-        bool aceita = testar_palavra(&atual, palavras->itens[i]);
-
-        printf("  \"%s\" -> %s (%s)\n", palavras->itens[i],
-               aceita ? "ACEITA" : "REJEITADA",
-               aceita == esperado ? "ok" : "ERRO");
-    }
-}
-
-static void opcao_palavras_teste(void) {
-    if (!exigir_automato()) {
-        return;
-    }
-    if (!veio_do_json) {
-        printf("Erro: o automato atual nao veio do arquivo JSON (use a opcao 1).\n");
-        return;
-    }
-    if (!carregar_palavras_teste(CAMINHO_JSON, &palavras_teste)) {
-        return;
-    }
-    printf("Palavras que deveriam ser aceitas:\n");
-    executar_lista(&palavras_teste.aceitas, true);
-    printf("Palavras que deveriam ser rejeitadas:\n");
-    executar_lista(&palavras_teste.rejeitadas, false);
-}
-
 static bool ler_segundo_automato(Automato *segundo) {
     int escolha;
 
@@ -288,7 +256,6 @@ int main(void) {
             case 10: opcao_operacao_binaria(OP_SUBTRACAO); break;
             case 11: opcao_complemento(); break;
             case 12: opcao_ler(); break;
-            case 13: opcao_palavras_teste(); break;
             default: printf("Opcao invalida.\n"); break;
         }
     } while (opcao != 0);
