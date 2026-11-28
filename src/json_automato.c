@@ -279,3 +279,98 @@ bool carregar_automato_json(const char *caminho, const char *nome_automato, Auto
         && carregar_conjunto(bloco, "estados-finais", a, a->eh_final, 0)
         && carregar_transicoes(bloco, a);
 }
+
+static void obter_nome_estado(const Automato *a, int estado, char destino[]) {
+    if (a->nomes[estado][0] == '\0') {
+        sprintf(destino, "q%d", estado);
+    } else {
+        strcpy(destino, a->nomes[estado]);
+    }
+}
+
+static void escrever_conjunto_json(FILE *arquivo, const Automato *a, const bool *marcados) {
+    bool primeiro = true;
+    char nome[TAMANHO_NOME];
+
+    fprintf(arquivo, "[");
+    for (int i = 0; i < a->qtd_estados; i++) {
+        if (marcados[i]) {
+            obter_nome_estado(a, i, nome);
+            fprintf(arquivo, "%s\"%s\"", primeiro ? "" : ", ", nome);
+            primeiro = false;
+        }
+    }
+    fprintf(arquivo, "]");
+}
+
+static void escrever_transicoes_json(FILE *arquivo, const Automato *a) {
+    bool primeira = true;
+    char origem[TAMANHO_NOME];
+    char destino[TAMANHO_NOME];
+
+    fprintf(arquivo, "    \"transicoes\": [");
+    for (int i = 0; i < a->qtd_estados; i++) {
+        obter_nome_estado(a, i, origem);
+        for (int s = 0; s < a->qtd_simbolos; s++) {
+            for (int j = 0; j < a->qtd_estados; j++) {
+                if (a->transicao[i][s][j]) {
+                    obter_nome_estado(a, j, destino);
+                    fprintf(arquivo, "%s\n      [\"%s\", \"%s\", \"%c\"]",
+                            primeira ? "" : ",", origem, destino, a->alfabeto[s]);
+                    primeira = false;
+                }
+            }
+        }
+        for (int j = 0; j < a->qtd_estados; j++) {
+            if (a->transicao_lambda[i][j]) {
+                obter_nome_estado(a, j, destino);
+                fprintf(arquivo, "%s\n      [\"%s\", \"%s\", \"&\"]",
+                        primeira ? "" : ",", origem, destino);
+                primeira = false;
+            }
+        }
+    }
+    if (!primeira) {
+        fprintf(arquivo, "\n    ");
+    }
+    fprintf(arquivo, "]\n");
+}
+
+bool salvar_automato_json(const char *caminho, const char *nome_automato, const Automato *a) {
+    FILE *arquivo = fopen(caminho, "w");
+    char nome[TAMANHO_NOME];
+
+    if (arquivo == NULL) {
+        printf("Erro: nao foi possivel criar '%s'.\n", caminho);
+        return false;
+    }
+
+    fprintf(arquivo, "{\n  \"%s\": {\n", nome_automato);
+
+    fprintf(arquivo, "    \"alfabeto\": [");
+    for (int i = 0; i < a->qtd_simbolos; i++) {
+        fprintf(arquivo, "%s\"%c\"", i > 0 ? ", " : "", a->alfabeto[i]);
+    }
+    fprintf(arquivo, "],\n");
+
+    fprintf(arquivo, "    \"estados\": [");
+    for (int i = 0; i < a->qtd_estados; i++) {
+        obter_nome_estado(a, i, nome);
+        fprintf(arquivo, "%s\"%s\"", i > 0 ? ", " : "", nome);
+    }
+    fprintf(arquivo, "],\n");
+
+    fprintf(arquivo, "    \"estados-iniciais\": ");
+    escrever_conjunto_json(arquivo, a, a->eh_inicial);
+    fprintf(arquivo, ",\n");
+
+    fprintf(arquivo, "    \"estados-finais\": ");
+    escrever_conjunto_json(arquivo, a, a->eh_final);
+    fprintf(arquivo, ",\n");
+
+    escrever_transicoes_json(arquivo, a);
+
+    fprintf(arquivo, "  }\n}\n");
+    fclose(arquivo);
+    return true;
+}

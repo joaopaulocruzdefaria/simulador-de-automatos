@@ -29,6 +29,7 @@ static void mostrar_menu(void) {
     printf("9  - Intersecao de AFDs\n");
     printf("10 - Subtracao de AFDs\n");
     printf("11 - Complemento de AFD\n");
+    printf("12 - Exportar automato para arquivo JSON\n");
     printf("0  - Sair\n");
 }
 
@@ -213,6 +214,26 @@ static void opcao_complemento(void) {
     imprimir_automato(&atual);
 }
 
+static void opcao_exportar_json(void) {
+    char caminho[TAMANHO_PALAVRA];
+    char nome_exportado[TAMANHO_TEXTO];
+
+    if (!exigir_automato()) {
+        return;
+    }
+    printf("Caminho do arquivo JSON (ex: exemplos/saida.json): ");
+    if (scanf(" %255[^\n]", caminho) != 1) {
+        return;
+    }
+    printf("Nome do automato no JSON (ex: resultado): ");
+    if (scanf(" %63[^\n]", nome_exportado) != 1) {
+        return;
+    }
+    if (salvar_automato_json(caminho, nome_exportado, &atual)) {
+        printf("Automato exportado para '%s' com sucesso.\n", caminho);
+    }
+}
+
 int main(void) {
     int opcao;
 
@@ -233,6 +254,7 @@ int main(void) {
             case 9:  opcao_operacao_binaria(OP_INTERSECAO); break;
             case 10: opcao_operacao_binaria(OP_SUBTRACAO); break;
             case 11: opcao_complemento(); break;
+            case 12: opcao_exportar_json(); break;
             default: printf("Opcao invalida.\n"); break;
         }
     } while (opcao != 0);

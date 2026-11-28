@@ -13,5 +13,6 @@ typedef struct {
 } ListaTextos;
 
 bool carregar_automato_json(const char *caminho, const char *nome_automato, Automato *a);
+bool salvar_automato_json(const char *caminho, const char *nome_automato, const Automato *a);
 
 #endif
