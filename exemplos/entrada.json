@@ -1,5 +1,6 @@
 {
   "afn": {
+    "descricao": "AFN que aceita palavras sobre {a, b} que contem 'aa'",
     "alfabeto": ["a", "b"],
     "estados": ["q0", "q1", "q2"],
     "estados-iniciais": ["q0"],
@@ -14,6 +15,7 @@
     ]
   },
   "automato 1": {
+    "descricao": "AFN-lambda que aceita palavras do tipo b*a ou b*ab",
     "alfabeto": ["a", "b"],
     "estados": ["Q0", "Q1", "Q2"],
     "estados-finais": ["Q2"],
@@ -27,6 +29,7 @@
     ]
   },
   "automato 2": {
+    "descricao": "AFN com multiplos estados iniciais (Q0 e Q1)",
     "alfabeto": ["a", "b"],
     "estados": ["Q0", "Q1", "Q2"],
     "estados-finais": ["Q2"],
@@ -39,6 +42,7 @@
     ]
   },
   "automato 3": {
+    "descricao": "AFN-lambda com ciclo lambda que aceita palavras com um ou mais 'a' (a+)",
     "alfabeto": ["a"],
     "estados": ["Q0", "Q1", "Q2"],
     "estados-finais": ["Q2"],
@@ -50,6 +54,7 @@
     ]
   },
   "afd 1": {
+    "descricao": "AFD que aceita palavras com quantidade par de 'a's",
     "alfabeto": ["a", "b"],
     "estados": ["q0", "q1"],
     "estados-iniciais": ["q0"],
@@ -62,6 +67,7 @@
     ]
   },
   "afd 2": {
+    "descricao": "AFD incompleto que aceita palavras que comecam com 'a'",
     "alfabeto": ["a", "b"],
     "estados": ["p0", "p1"],
     "estados-iniciais": ["p0"],
@@ -73,6 +79,7 @@
     ]
   },
   "afd 3": {
+    "descricao": "AFD redutivel (com estado inalcancavel e equivalentes) que aceita palavras de tamanho >= 2",
     "alfabeto": ["a", "b"],
     "estados": ["q0", "q1", "q2", "q3", "q4"],
     "estados-iniciais": ["q0"],

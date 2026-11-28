@@ -53,6 +53,10 @@ static void imprimir_nome_estado(const Automato *a, int estado) {
 void imprimir_automato(const Automato *a) {
     printf("\n===== AUTOMATO =====\n");
 
+    if (a->descricao[0] != '\0') {
+        printf("Descricao: %s\n", a->descricao);
+    }
+
     printf("Estados  : {");
     for (int i = 0; i < a->qtd_estados; i++) {
         if (i > 0) {

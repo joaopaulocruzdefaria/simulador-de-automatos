@@ -259,6 +259,28 @@ static bool carregar_iniciais(char *bloco, Automato *a) {
     return false;
 }
 
+static void carregar_descricao(const char *bloco, Automato *a) {
+    const char *pos = strstr(bloco, "\"descricao\"");
+    int i = 0;
+
+    if (pos == NULL) {
+        return;
+    }
+    pos += strlen("\"descricao\"");
+    while (*pos == ' ' || *pos == '\t' || *pos == '\r' || *pos == '\n' || *pos == ':') {
+        pos++;
+    }
+    if (*pos != '"') {
+        return;
+    }
+    pos++;
+    while (pos[i] != '"' && pos[i] != '\0' && i < TAMANHO_DESCRICAO - 1) {
+        a->descricao[i] = pos[i];
+        i++;
+    }
+    a->descricao[i] = '\0';
+}
+
 bool carregar_automato_json(const char *caminho, const char *nome_automato, Automato *a) {
     int tamanho;
     char *bloco;
@@ -273,6 +295,7 @@ bool carregar_automato_json(const char *caminho, const char *nome_automato, Auto
     bloco[tamanho] = '\0';
 
     inicializar_automato(a);
+    carregar_descricao(bloco, a);
     return carregar_alfabeto(bloco, a)
         && carregar_estados(bloco, a)
         && carregar_iniciais(bloco, a)
@@ -346,6 +369,10 @@ bool salvar_automato_json(const char *caminho, const char *nome_automato, const 
     }
 
     fprintf(arquivo, "{\n  \"%s\": {\n", nome_automato);
+
+    if (a->descricao[0] != '\0') {
+        fprintf(arquivo, "    \"descricao\": \"%s\",\n", a->descricao);
+    }
 
     fprintf(arquivo, "    \"alfabeto\": [");
     for (int i = 0; i < a->qtd_simbolos; i++) {
