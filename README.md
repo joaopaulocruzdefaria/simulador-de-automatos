@@ -40,7 +40,7 @@ Consulte [`REQUISITOS.md`](REQUISITOS.md) para o passo a passo detalhado de cada
 
 ### 1. Otávio — Base + Req. 1 e Req. 4 (`automato.h`, `automato.c`, `conversao_lambda.c`, `aceitacao.c`, `json_automato.c`, `main.c`)
 - [x] Definir `struct Automato` em `automato.h`
-- [x] Implementar leitura (JSON e teclado) e impressão de autômatos no terminal
+- [x] Implementar leitura (JSON) e impressão de autômatos no terminal
 - [x] **Req. 1 (Ida):** Converter AFN com múltiplos estados iniciais para AFN-$\lambda$
 - [x] **Req. 1 (Volta):** Converter AFN-$\lambda$ para AFN (usando fecho-$\lambda$)
 - [x] **Req. 4:** Implementar teste de aceitação de palavras (terminal e arquivo `.txt`)

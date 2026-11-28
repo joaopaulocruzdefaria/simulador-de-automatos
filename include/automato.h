@@ -21,7 +21,6 @@ typedef struct {
 void inicializar_automato(Automato *a);
 int  indice_simbolo(const Automato *a, char simbolo);
 void limpar_buffer(void);
-int  ler_automato(Automato *a);
 void imprimir_automato(const Automato *a);
 
 #endif

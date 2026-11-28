@@ -29,7 +29,6 @@ static void mostrar_menu(void) {
     printf("9  - Intersecao de AFDs\n");
     printf("10 - Subtracao de AFDs\n");
     printf("11 - Complemento de AFD\n");
-    printf("12 - Ler automato pelo teclado\n");
     printf("0  - Sair\n");
 }
 
@@ -51,7 +50,7 @@ static int ler_opcao(void) {
 
 static bool exigir_automato(void) {
     if (!carregado) {
-        printf("Erro: carregue um automato primeiro (opcao 1 ou 12).\n");
+        printf("Erro: carregue um automato primeiro (opcao 1).\n");
     }
     return carregado;
 }
@@ -65,13 +64,6 @@ static void opcao_carregar_json(void) {
     if (carregado) {
         printf("Automato '%s' carregado com sucesso.\n", nome_automato);
         imprimir_automato(&atual);
-    }
-}
-
-static void opcao_ler(void) {
-    carregado = ler_automato(&atual) == 1;
-    if (carregado) {
-        printf("Automato lido com sucesso.\n");
     }
 }
 
@@ -171,27 +163,13 @@ static void opcao_testar_palavra(void) {
 }
 
 static bool ler_segundo_automato(Automato *segundo) {
-    int escolha;
+    char nome_segundo[TAMANHO_TEXTO];
 
-    printf("Segundo AFD (1 - arquivo JSON, 2 - teclado): ");
-    if (scanf("%d", &escolha) != 1) {
-        limpar_buffer();
-        printf("Erro: entrada invalida.\n");
+    printf("Nome do segundo automato (ex: afd 2): ");
+    if (scanf(" %63[^\n]", nome_segundo) != 1) {
         return false;
     }
-    if (escolha == 1) {
-        char nome_segundo[TAMANHO_TEXTO];
-        printf("Nome do segundo automato (ex: automato 2): ");
-        if (scanf(" %63[^\n]", nome_segundo) != 1) {
-            return false;
-        }
-        return carregar_automato_json(CAMINHO_JSON, nome_segundo, segundo);
-    }
-    if (escolha == 2) {
-        return ler_automato(segundo) == 1;
-    }
-    printf("Opcao invalida.\n");
-    return false;
+    return carregar_automato_json(CAMINHO_JSON, nome_segundo, segundo);
 }
 
 static void opcao_operacao_binaria(int tipo_operacao) {
@@ -255,7 +233,6 @@ int main(void) {
             case 9:  opcao_operacao_binaria(OP_INTERSECAO); break;
             case 10: opcao_operacao_binaria(OP_SUBTRACAO); break;
             case 11: opcao_complemento(); break;
-            case 12: opcao_ler(); break;
             default: printf("Opcao invalida.\n"); break;
         }
     } while (opcao != 0);
