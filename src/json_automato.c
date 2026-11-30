@@ -15,7 +15,7 @@ static bool eh_fechamento(char caractere) {
     return caractere == ']' || caractere == '}';
 }
 
-static bool ler_arquivo(const char *caminho) {
+static bool ler_arquivo(const char *caminho) {      //lê o json inteiro para um buffer na memória
     FILE *arquivo = fopen(caminho, "r");
     size_t lidos;
 
@@ -34,7 +34,7 @@ static bool ler_arquivo(const char *caminho) {
     return true;
 }
 
-static char *encontrar_bloco(char *base, const char *chave, int *tamanho) {
+static char *encontrar_bloco(char *base, const char *chave, int *tamanho) {     //procura o nome do automato
     char padrao[TAMANHO_TEXTO + 3];
     char *inicio;
     int profundidade = 0;
@@ -46,7 +46,7 @@ static char *encontrar_bloco(char *base, const char *chave, int *tamanho) {
         printf("Erro: chave '%s' nao encontrada no arquivo.\n", chave);
         return NULL;
     }
-    inicio = strpbrk(inicio + strlen(padrao), "[{");
+    inicio = strpbrk(inicio + strlen(padrao), "[{");            //devolver tudo que ta entre [] e {}
     if (inicio == NULL) {
         printf("Erro: formato invalido depois de '%s'.\n", chave);
         return NULL;
@@ -59,7 +59,7 @@ static char *encontrar_bloco(char *base, const char *chave, int *tamanho) {
             }
         } else if (eh_abertura(inicio[i])) {
             profundidade++;
-        } else if (eh_fechamento(inicio[i])) {
+        } else if (eh_fechamento(inicio[i])) {      //conta chave e colchetes para saber onde termina o bloco
             profundidade--;
         }
         if (inicio[i] != '\0') {
@@ -108,7 +108,7 @@ static bool ler_lista(char *bloco, const char *chave) {
     }
     lista.quantidade = 0;
     for (int i = 0; i < tamanho; i++) {
-        if (conteudo[i] == '"' && !guardar_texto(conteudo, &i)) {
+        if (conteudo[i] == '"' && !guardar_texto(conteudo, &i)) {       //guarda texto
             return false;
         }
     }
@@ -124,11 +124,11 @@ static int indice_estado(const Automato *a, const char *nome) {
     return -1;
 }
 
-static bool carregar_alfabeto(char *bloco, Automato *a) {
-    if (!ler_lista(bloco, "alfabeto")) {
+static bool carregar_alfabeto(char *bloco, Automato *a) {           //lê lista de simbolo
+    if (!ler_lista(bloco, "alfabeto")) {    //ler_lista e guardar_texto pega texto dentro das aspas.
         return false;
     }
-    if (lista.quantidade < 1 || lista.quantidade > MAX_SIMBOLOS) {
+    if (lista.quantidade < 1 || lista.quantidade > MAX_SIMBOLOS) {              //um caracter de cada , sem repetir, sem &(lambda)
         printf("Erro: o alfabeto deve ter de 1 a %d simbolos.\n", MAX_SIMBOLOS);
         return false;
     }
@@ -149,11 +149,11 @@ static bool carregar_alfabeto(char *bloco, Automato *a) {
     return true;
 }
 
-static bool carregar_estados(char *bloco, Automato *a) {
+static bool carregar_estados(char *bloco, Automato *a) {        //guarda nome dos estados
     if (!ler_lista(bloco, "estados")) {
         return false;
     }
-    if (lista.quantidade < 1 || lista.quantidade > MAX_ESTADOS) {
+    if (lista.quantidade < 1 || lista.quantidade > MAX_ESTADOS) {               //posição na lista vira indice... 0,1...
         printf("Erro: o automato deve ter de 1 a %d estados.\n", MAX_ESTADOS);
         return false;
     }
@@ -168,7 +168,7 @@ static bool carregar_estados(char *bloco, Automato *a) {
     return true;
 }
 
-static bool carregar_conjunto(char *bloco, const char *chave, Automato *a,
+static bool carregar_conjunto(char *bloco, const char *chave, Automato *a,      //Lê a lista de estados e marca no vetor, guardar estado finais
                               bool *marcados, int minimo) {
     if (!ler_lista(bloco, chave)) {
         return false;
@@ -189,7 +189,7 @@ static bool carregar_conjunto(char *bloco, const char *chave, Automato *a,
     return true;
 }
 
-static bool carregar_transicoes(char *bloco, Automato *a) {
+static bool carregar_transicoes(char *bloco, Automato *a) {         //[origem][simbolo][destino]
     if (!ler_lista(bloco, "transicoes")) {
         return false;
     }
@@ -197,6 +197,7 @@ static bool carregar_transicoes(char *bloco, Automato *a) {
         printf("Erro: cada transicao deve ter origem, destino e simbolo.\n");
         return false;
     }
+    //nomes de origem simbolo e destino em indices e marco a matriz
     for (int i = 0; i < lista.quantidade; i += 3) {
         int origem = indice_estado(a, lista.itens[i]);
         int destino = indice_estado(a, lista.itens[i + 1]);
@@ -207,6 +208,7 @@ static bool carregar_transicoes(char *bloco, Automato *a) {
                    lista.itens[i], lista.itens[i + 1], simbolo);
             return false;
         }
+        //se for & vai para a matriz lambda, se for simbolo do alfabeto vai para a matriz transicao, se for outro simbolo da erro
         if (strcmp(simbolo, "&") == 0) {
             a->transicao_lambda[origem][destino] = true;
             continue;
@@ -281,21 +283,21 @@ static void carregar_descricao(const char *bloco, Automato *a) {
     a->descricao[i] = '\0';
 }
 
-bool carregar_automato_json(const char *caminho, const char *nome_automato, Automato *a) {
+bool carregar_automato_json(const char *caminho, const char *nome_automato, Automato *a) {          //em ordem
     int tamanho;
     char *bloco;
 
-    if (!ler_arquivo(caminho)) {
+    if (!ler_arquivo(caminho)) {        //1°
         return false;
     }
-    bloco = encontrar_bloco(texto, nome_automato, &tamanho);
+    bloco = encontrar_bloco(texto, nome_automato, &tamanho);        //2°
     if (bloco == NULL) {
         return false;
     }
     bloco[tamanho] = '\0';
 
     inicializar_automato(a);
-    carregar_descricao(bloco, a);
+    carregar_descricao(bloco, a);           //3° (ligadas por && se uma falhar, nao carrega as outras)
     return carregar_alfabeto(bloco, a)
         && carregar_estados(bloco, a)
         && carregar_iniciais(bloco, a)
