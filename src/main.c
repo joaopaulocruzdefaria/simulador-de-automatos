@@ -61,7 +61,7 @@ static void opcao_carregar_json(void) {
     if (scanf(" %63[^\n]", nome_automato) != 1) {
         return;
     }
-    carregado = carregar_automato_json(CAMINHO_JSON, nome_automato, &atual);
+    carregado = carregar_automato_json(CAMINHO_JSON, nome_automato, &atual);        //variavel carregado recebe true se automato for carregado
     if (carregado) {
         printf("Automato '%s' carregado com sucesso.\n", nome_automato);
         imprimir_automato(&atual);
@@ -69,7 +69,7 @@ static void opcao_carregar_json(void) {
 }
 
 static void opcao_imprimir(void) {
-    if (exigir_automato()) {
+    if (exigir_automato()) {            //verifica se há automato carregado, se sim imprime
         imprimir_automato(&atual);
     }
 }
@@ -123,7 +123,7 @@ static void opcao_minimizar_afd(void) {
     imprimir_automato(&atual);
 }
 
-static void opcao_testar_palavra(void) {
+static void opcao_testar_palavra(void) {        //mostra ACEITA ou REJEITADA, se for vazio é &
     int escolha;
 
     if (!exigir_automato()) {
@@ -144,7 +144,7 @@ static void opcao_testar_palavra(void) {
         if (strcmp(palavra, "&") == 0) {
             palavra[0] = '\0';
         }
-        if (testar_palavra(&atual, palavra)) {
+        if (testar_palavra(&atual, palavra)) {          //1° testar_palavra
             printf("Palavra ACEITA.\n");
         } else {
             printf("Palavra REJEITADA.\n");

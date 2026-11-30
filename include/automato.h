@@ -8,7 +8,7 @@
 #define TAMANHO_NOME      64
 #define TAMANHO_DESCRICAO 256
 
-typedef struct {
+typedef struct {                //guarda o automato inteiro: alfabeto, nome estados, iniciais, finais e e matriz transições[estado][simbolo][estado]
     int  qtd_estados;
     int  qtd_simbolos;
     char alfabeto[MAX_SIMBOLOS];

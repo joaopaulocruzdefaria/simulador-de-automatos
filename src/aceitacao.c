@@ -17,12 +17,13 @@ static void adicionar_fecho(const Automato *a, int estado, bool conjunto[]) {
 static void calcular_estados_iniciais(const Automato *a, bool atuais[]) {
     for (int q = 0; q < a->qtd_estados; q++) {
         if (a->eh_inicial[q]) {
-            adicionar_fecho(a, q, atuais);
+            adicionar_fecho(a, q, atuais);      //estados iniciais e fecho lambda dos estados inicias
         }
     }
 }
 
-static void calcular_proximos(const Automato *a, const bool atuais[], int simbolo, bool proximos[]) {
+static void calcular_proximos(const Automato *a, const bool atuais[], int simbolo, bool proximos[]) {           //vejo para onde ele vai com a letra, junto com o fecho lambda
+                                                                                                                //vira novo conjunto                    
     for (int p = 0; p < a->qtd_estados; p++) {
         if (!atuais[p]) {
             continue;
@@ -35,7 +36,7 @@ static void calcular_proximos(const Automato *a, const bool atuais[], int simbol
     }
 }
 
-static bool contem_estado_final(const Automato *a, const bool atuais[]) {
+static bool contem_estado_final(const Automato *a, const bool atuais[]) {       //se tiver estado final = ACEITA
     for (int q = 0; q < a->qtd_estados; q++) {
         if (atuais[q] && a->eh_final[q]) {
             return true;
@@ -44,11 +45,11 @@ static bool contem_estado_final(const Automato *a, const bool atuais[]) {
     return false;
 }
 
-bool testar_palavra(const Automato *a, const char *palavra) {
+bool testar_palavra(const Automato *a, const char *palavra) {       
     bool atuais[MAX_ESTADOS] = {false};
     bool proximos[MAX_ESTADOS];
 
-    calcular_estados_iniciais(a, atuais);
+    calcular_estados_iniciais(a, atuais);       //para cada letra da palavra, procuro o simbolo no alfabeto, se não tiver: REJEITADA
 
     for (int i = 0; palavra[i] != '\0'; i++) {
         int simbolo = indice_simbolo(a, palavra[i]);
@@ -56,10 +57,10 @@ bool testar_palavra(const Automato *a, const char *palavra) {
             return false;
         }
         memset(proximos, 0, sizeof(proximos));
-        calcular_proximos(a, atuais, simbolo, proximos);
+        calcular_proximos(a, atuais, simbolo, proximos);        //2°
         memcpy(atuais, proximos, sizeof(atuais));
     }
-    return contem_estado_final(a, atuais);
+    return contem_estado_final(a, atuais);          //3°
 }
 
 bool testar_palavras_arquivo(const Automato *a, const char *caminho) {
